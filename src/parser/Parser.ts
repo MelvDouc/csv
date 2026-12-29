@@ -12,9 +12,9 @@ export default class Parser {
   private static getResult(options: ParserOptions) {
     switch (options.type) {
       case "array":
-        return new ArrayResult(options.mapper, !!options.ignoreEmptyLines);
+        return new ArrayResult(options.mapper);
       case "dictionary":
-        return new DictionaryResult(options.mapper, !!options.ignoreEmptyLines);
+        return new DictionaryResult(options.mapper);
     }
   }
 
@@ -29,6 +29,7 @@ export default class Parser {
   public parse(options: ParserOptions) {
     const result = Parser.getResult(options);
     let doubleQuoteAllowed = true;
+    let rowStarted = false;
     let token: Token;
 
     do {
@@ -36,18 +37,22 @@ export default class Parser {
 
       switch (token.kind) {
         case TokenKind.EndOfFile: {
-          result.saveCurrentRow();
+          // A trailing line break already saved its row. Preserve the empty-input default.
+          if (rowStarted || (this.index === 1 && !options.ignoreEmptyLines))
+            result.saveCurrentRow();
           break;
         }
         case TokenKind.Bad: {
           throw new Error(`Unexpected token at ${token.position}.`);
         }
         case TokenKind.FieldValue: {
+          rowStarted = true;
           result.setCurrentValue(token.value);
           doubleQuoteAllowed = false;
           break;
         }
         case TokenKind.Comma: {
+          rowStarted = true;
           result.saveCurrentField();
           doubleQuoteAllowed = true;
           break;
@@ -57,11 +62,14 @@ export default class Parser {
             throw new Error(`Unexpected double quote at ${token.position}.`);
 
           result.setCurrentValue(this.handleDoubleQuote());
+          rowStarted = true;
           doubleQuoteAllowed = false;
           break;
         }
         case TokenKind.LineBreak: {
-          result.saveCurrentRow();
+          if (rowStarted || !options.ignoreEmptyLines)
+            result.saveCurrentRow();
+          rowStarted = false;
           doubleQuoteAllowed = true;
           break;
         }

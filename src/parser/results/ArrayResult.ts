@@ -6,10 +6,7 @@ export default class ArrayResult implements ParseResult<CsvArrayRow> {
   private currentValue: string = "";
   private currentIndex: number = 0;
 
-  public constructor(
-    private readonly mapper: ArrayParserOptions["mapper"],
-    private readonly ignoreEmptyLines: boolean
-  ) { }
+  public constructor(private readonly mapper: ArrayParserOptions["mapper"]) { }
 
   private get transformedValue(): unknown {
     return this.mapper
@@ -34,9 +31,6 @@ export default class ArrayResult implements ParseResult<CsvArrayRow> {
   public saveCurrentRow(): void {
     this.currentRow.push(this.transformedValue);
     this.rows.push(this.currentRow);
-
-    if (this.currentRow.length === 0 && this.ignoreEmptyLines)
-      return;
 
     this.currentValue = "";
     this.currentIndex = 0;

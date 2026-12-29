@@ -8,10 +8,7 @@ export default class DictionaryResult implements ParseResult<CsvDictionaryRow> {
   private currentIndex: number = 0;
   private headersParsed = false;
 
-  public constructor(
-    private readonly mapper: DictionaryParserOptions["mapper"],
-    private readonly ignoreEmptyLines: boolean
-  ) { }
+  public constructor(private readonly mapper: DictionaryParserOptions["mapper"]) { }
 
   private get currentHeader(): string {
     return this.headers[this.currentIndex];
@@ -50,9 +47,6 @@ export default class DictionaryResult implements ParseResult<CsvDictionaryRow> {
       this.headersParsed = true;
       return;
     }
-
-    if (this.currentIndex === 0 && this.ignoreEmptyLines)
-      return;
 
     this.currentRow[this.currentHeader] = this.transformedValue;
     this.rows.push(this.currentRow);

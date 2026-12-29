@@ -1,4 +1,4 @@
-import CSV from "$/index.ts";
+import * as CSV from "$/index.ts";
 import { assertEquals } from "@std/assert";
 
 Deno.test("stringify array rows", () => {
